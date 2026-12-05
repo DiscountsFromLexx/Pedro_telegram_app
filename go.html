@@ -482,7 +482,13 @@
 
                     if (response.ok) {
                         const resData = await response.json();
-                        finalAliLink = resData.url || mainAffiliateLink;
+                        if (resData && resData.status === "SUCCESS" && resData.url) {
+                            finalAliLink = resData.url;
+                        } else {
+                            finalAliLink = mainAffiliateLink;
+                        }
+                    } else {
+                        finalAliLink = mainAffiliateLink;
                     }
                 } catch (e) {
                     console.error("Помилка сервера розшифрування:", e);
@@ -491,19 +497,14 @@
             }
 
             sendBotReport(userLabel, clickDetails, finalAliLink);
-            
-            const cookieFrame = document.createElement('iframe');
-            cookieFrame.src = mainAffiliateLink;
-            cookieFrame.style.position = 'absolute'; cookieFrame.style.width = '1px'; cookieFrame.style.height = '1px'; cookieFrame.style.opacity = '0';
-            document.body.appendChild(cookieFrame);
-            
+
             const isAndroid = userAgent.includes('android');
             const redirectTimeout = isAndroid ? 700 : 850;
-            
+
             setTimeout(() => {
                 window.location.replace(finalAliLink);
             }, redirectTimeout);
-            
+
             if (manualBtn) {
                 manualBtn.onclick = function() {
                     window.location.replace(finalAliLink);
@@ -524,13 +525,12 @@
                     if (manualBtn) manualBtn.style.display = 'none';
                     if (bottomTimer) bottomTimer.style.display = 'none';
                     if (cancelZone) cancelZone.style.display = 'flex';
-                    // Для заблокованих НЕ запускаємо закриття вкладки, щоб прочитали текст
                     return;
                 }
 
                 // 🟢 ДЛЯ УСПІШНИХ ТОВАРІВ: Звичайний інтерфейс з таймером та автозакриттям
-                if (statusText) statusText.style.display = 'none'; 
-                
+                if (statusText) statusText.style.display = 'none';
+
                 if (manualBtn) manualBtn.style.display = 'inline-block';
                 if (cancelZone) cancelZone.style.display = 'flex';
                 if (bottomTimer) bottomTimer.style.display = 'block';
@@ -551,7 +551,6 @@
                 }, timeLeft * 1000);
 
             }, 2500);
-        }
 
         processRedirect();
     </script>
